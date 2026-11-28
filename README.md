@@ -62,20 +62,43 @@ npm install
 npm run dev
 ```
 
-### Con Docker (base de datos + API)
+### Con Docker (todo el proyecto)
+
+Solo se necesita **Docker Desktop**; no hace falta instalar Node ni Postgres.
 
 ```bash
-cp .env.example .env              # llenar los valores
-docker compose up -d --build      # db en :5432 y api en :3000
-
-# Migraciones y datos demo, desde tu máquina contra la base del contenedor
-cd backend
-npm install
-npm run migration:run
-npm run seed                      # opcional
+cp .env.example .env              # llenar POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB y JWT_SECRET
+docker compose up -d --build      # la primera vez tarda unos minutos
 ```
 
-La imagen de la API (`backend/Dockerfile`) es multi-etapa: compila con todas las dependencias y la imagen final solo lleva `dist/` y las dependencias de producción. Ningún secreto entra a la imagen (`.env` está en `.dockerignore`); las variables se pasan con `env_file`. El frontend se corre aparte con `npm run dev` (paso 4).
+| Servicio | Qué es | URL |
+|---|---|---|
+| `db` | PostgreSQL 16, datos en el volumen `pgdata` | `localhost:5432` |
+| `api` | Backend NestJS | http://localhost:3000 |
+| `web` | Frontend Next.js | http://localhost:3001 |
+
+Qué pasa al hacer `docker compose up`:
+
+1. `db` arranca y su *healthcheck* (`pg_isready`) espera a que Postgres acepte conexiones.
+2. Cuando la base está lista, `api` aplica las migraciones (`migration:run:prod`), carga los datos demo (`seed:prod`, que no hace nada si ya existen) y arranca la API.
+3. Cuando la API responde, arranca `web`. Entra a http://localhost:3001 con un usuario demo.
+
+Comandos útiles:
+
+```bash
+docker compose ps                 # estado de los tres servicios
+docker compose logs -f api        # ver los logs de la API
+docker compose down               # apagar (los datos se conservan)
+docker compose down -v            # apagar y borrar la base para empezar de cero
+```
+
+Detalles:
+
+- Las dos imágenes son multi-etapa: compilan con todas las dependencias y la imagen final solo lleva lo compilado y las dependencias de producción.
+- Ningún secreto entra a las imágenes: `.env` está en `.dockerignore` y las variables se pasan con `env_file`.
+- Dentro de la red de Docker la API se conecta a la base con `DB_HOST=db`. El frontend, en cambio, usa `http://localhost:3000`, porque las peticiones las hace el navegador desde tu computador, no el contenedor.
+- `NEXT_PUBLIC_API_URL` se fija al construir la imagen del frontend (argumento de build): si se cambia, hay que reconstruir con `docker compose up -d --build web`.
+- El CI tiene un job que hace exactamente esto desde cero y prueba el login y el frontend en cada pull request.
 
 ## Usuarios demo
 
