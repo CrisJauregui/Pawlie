@@ -48,10 +48,6 @@ Registro exigido por la política de uso de inteligencia artificial del curso (s
 - Cambios realizados por el equipo: _(completar)_
 - Forma de verificación: Se comprobaron los comandos del README contra los scripts reales de `package.json`.
 
-### Felipe
-
-_Pendiente: agregar los usos relevantes con el formato anterior._
-
 ### Cristina Jauregui
 
 Ver su declaración en el [README](README.md#cristina-jauregui). _(Opcional: pasarla a este formato.)_
@@ -79,3 +75,13 @@ Ver su declaración en el [README](README.md#cristina-jauregui). _(Opcional: pas
 - Forma de verificación: Se comparó cada tabla y columna con las entidades y migraciones, y se revisó que el diagrama se vea bien en GitHub.
 
 
+### Ospina — Prueba E2E de reservar
+
+- Integrante: Ospina
+- Herramienta: Claude Code (Anthropic)
+- Tarea: Prueba E2E con Playwright del flujo de buscar un cuidador y reservar (F1), que era el único flujo crítico sin prueba E2E.
+- Propósito: Completar las pruebas E2E del equipo para la entrega final.
+- Descripción de la consulta o prompt: Se pidió cubrir el asistente de reserva de 5 pasos siguiendo el estilo de las pruebas existentes en `frontend/e2e/`.
+- Resultado utilizado: `frontend/e2e/reservar.spec.ts` (3 pruebas): la reserva completa con su persistencia en el backend, el aviso cuando el horario se ocupa antes de enviar (409) con el botón "Elegir otra hora", y el mensaje cuando ningún cuidador cumple el filtro. Reserva con Andrés para no cruzarse con la prueba de seguimiento (que usa a Camila), busca por la API una hora libre y al final cancela las reservas para liberar el horario.
+- Cambios realizados por el equipo: _(completar)_
+- Forma de verificación: `npm run test:e2e` en local con PostgreSQL, el backend con datos demo y el frontend en modo producción, igual que el job E2E del CI: 16 de 16 pasan, y la prueba de reservar pasa también al repetirla sobre la misma base. ESLint y TypeScript sin errores.
