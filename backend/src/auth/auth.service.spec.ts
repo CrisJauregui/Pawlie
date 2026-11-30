@@ -1,7 +1,9 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
+import { CaregiverProfile } from '../caregivers/caregiver-profile.entity';
 import { User } from '../users/user.entity';
 import { UserRole } from '../users/enums/user-role.enum';
 import { UsersService } from '../users/users.service';
@@ -18,6 +20,7 @@ describe('AuthService', () => {
     >
   >;
   let jwtService: { signAsync: jest.Mock };
+  let profiles: { create: jest.Mock; save: jest.Mock };
 
   const buildUser = (overrides: Partial<User> = {}): User => ({
     id: 'user-1',
@@ -39,12 +42,17 @@ describe('AuthService', () => {
       create: jest.fn(),
     };
     jwtService = { signAsync: jest.fn().mockResolvedValue('token-falso') };
+    profiles = {
+      create: jest.fn((data: Partial<CaregiverProfile>) => data),
+      save: jest.fn((data: Partial<CaregiverProfile>) => Promise.resolve(data)),
+    };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: UsersService, useValue: usersService },
         { provide: JwtService, useValue: jwtService },
+        { provide: getRepositoryToken(CaregiverProfile), useValue: profiles },
       ],
     }).compile();
 
@@ -103,6 +111,33 @@ describe('AuthService', () => {
         ConflictException,
       );
       expect(usersService.create).not.toHaveBeenCalled();
+    });
+
+    it('a un cuidador le crea su perfil con la ciudad', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      usersService.create.mockResolvedValue(
+        buildUser({ id: 'user-2', role: UserRole.CAREGIVER }),
+      );
+
+      await authService.register({
+        ...dto,
+        role: UserRole.CAREGIVER,
+        city: 'San Fernando, Cali',
+      });
+
+      expect(profiles.save).toHaveBeenCalledWith({
+        user: { id: 'user-2' },
+        city: 'San Fernando, Cali',
+      });
+    });
+
+    it('a un dueño no le crea perfil de cuidador', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      usersService.create.mockResolvedValue(buildUser());
+
+      await authService.register(dto);
+
+      expect(profiles.save).not.toHaveBeenCalled();
     });
   });
 

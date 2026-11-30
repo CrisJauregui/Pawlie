@@ -95,6 +95,21 @@ describe('Auth (e2e)', () => {
       await register(caregiver).expect(201);
     });
 
+    it('un cuidador recién registrado ya puede crear sus horarios', async () => {
+      const res = await register({
+        ...caregiver,
+        email: 'nuevo.cuidador@pawlie.com',
+        city: 'San Fernando, Cali',
+      }).expect(201);
+      const { accessToken } = res.body as AuthBody;
+
+      await request(app.getHttpServer())
+        .post('/availability')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ dayOfWeek: 1, startTime: '08:00', endTime: '12:00' })
+        .expect(201);
+    });
+
     it('rechaza un correo repetido (409), sin importar mayúsculas', async () => {
       await register({ ...owner, email: 'MARIA@pawlie.com' }).expect(409);
     });
