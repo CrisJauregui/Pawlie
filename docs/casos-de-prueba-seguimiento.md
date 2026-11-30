@@ -15,6 +15,7 @@ Cuentas: `maria@pawlie.com` (dueña) y `camila@pawlie.com` (cuidadora). Contrase
 | A5 | Ruta privada sin sesión | Sin iniciar sesión, abrir `/dueno` | Redirige a `/login` | ✅ Pasa |
 | A6 | Pantalla de otro rol | Como María, abrir `/cuidador` | Vuelve a `/dueno` | ✅ Pasa |
 | A7 | Cerrar sesión | Clic en "Cerrar sesión" | Vuelve a `/login` y `/dueno` ya no abre | ✅ Pasa |
+| A8 | Registro de un cuidador | Registrarse, elegir "Soy cuidador", escribir la ciudad o barrio y "Crear cuenta"; luego ir a "Calendario" y agregar un horario | El botón pide la ciudad; entra a `/cuidador` y el horario se guarda | ✅ Pasa (30 de noviembre de 2026) |
 
 ## Seguimiento del servicio (F3)
 
