@@ -1112,7 +1112,46 @@
 					]
 				},
 				{
-					"name": "Dueño busca al cuidador demo (200)",
+					"name": "Cuidador consulta su nombre (200)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{caregiverToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+									"// El nombre real de la cuenta: si ya existía en la base, puede no ser \"Cuidador Demo\".",
+									"pm.collectionVariables.set(\"caregiverName\", pm.response.json().name);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dueño busca al cuidador (200)",
 					"request": {
 						"method": "GET",
 						"header": [
@@ -1142,8 +1181,9 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-									"const c = pm.response.json().find((x) => x.name === \"Cuidador Demo\");",
-									"pm.test(\"el cuidador demo aparece en la búsqueda\", () => pm.expect(c).to.exist);",
+									"const nombre = pm.collectionVariables.get(\"caregiverName\");",
+									"const c = pm.response.json().find((x) => x.name === nombre);",
+									"pm.test(\"el cuidador aparece en la búsqueda\", () => pm.expect(c).to.exist);",
 									"pm.collectionVariables.set(\"caregiverProfileId\", c.id);"
 								]
 							}
@@ -1673,6 +1713,10 @@
 		},
 		{
 			"key": "caregiverProfileId",
+			"value": ""
+		},
+		{
+			"key": "caregiverName",
 			"value": ""
 		}
 	]
