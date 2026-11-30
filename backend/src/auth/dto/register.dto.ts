@@ -39,4 +39,13 @@ export class RegisterDto {
   @IsString()
   @MaxLength(20)
   phone?: string;
+
+  // Solo para cuidadores: dónde ofrece sus servicios (aparece en la búsqueda).
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  city?: string;
 }

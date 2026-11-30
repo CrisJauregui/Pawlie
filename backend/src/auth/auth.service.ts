@@ -5,7 +5,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
+import { Repository } from 'typeorm';
+import { CaregiverProfile } from '../caregivers/caregiver-profile.entity';
 import { User } from '../users/user.entity';
 import { UserRole } from '../users/enums/user-role.enum';
 import { UsersService } from '../users/users.service';
@@ -34,6 +37,8 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    @InjectRepository(CaregiverProfile)
+    private readonly profilesRepository: Repository<CaregiverProfile>,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -51,6 +56,17 @@ export class AuthService {
       role: dto.role,
       phone: dto.phone,
     });
+
+    // Un cuidador necesita su perfil para poder crear servicios y horarios
+    // y para aparecer en la búsqueda de los dueños.
+    if (user.role === UserRole.CAREGIVER) {
+      await this.profilesRepository.save(
+        this.profilesRepository.create({
+          user: { id: user.id },
+          city: dto.city ?? '',
+        }),
+      );
+    }
 
     return this.buildAuthResponse(user);
   }
