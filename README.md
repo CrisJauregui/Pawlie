@@ -154,7 +154,20 @@ npm run test:e2e                  # levanta el frontend si no está corriendo
 
 ## Colección de Postman
 
-`postman/Pawlie.postman_collection.json`. Importarla en Postman y ejecutar primero **Auth → Iniciar sesión**: el token se guarda solo en la variable `{{token}}` y lo usan las demás peticiones.
+| Colección | Qué cubre |
+|---|---|
+| `postman/Pawlie.postman_collection.json` | Autenticación y reservas. Ejecutar primero **Auth → Iniciar sesión**: el token se guarda solo en `{{token}}` |
+| `docs/postman/pawlie-mascotas-disponibilidad-seguimiento.postman_collection.json` | Mascotas, disponibilidad y seguimiento: 40 pruebas de códigos de respuesta (201, 400, 401, 403, 404, 409) |
+
+La segunda colección se corre completa con **Run collection** y no hay que llenar variables a mano: la carpeta 0 crea los usuarios y los tokens, y la carpeta 3 crea una reserva y la deja ACEPTADA para probar el seguimiento. Para el backend desplegado, cambiar la variable `base_url` a la URL de Render.
+
+Desde la terminal, con el backend corriendo:
+
+```bash
+npx newman run docs/postman/pawlie-mascotas-disponibilidad-seguimiento.postman_collection.json
+```
+
+El job **Docker Compose desde cero** del CI la corre en cada pull request.
 
 ## Documentación
 

@@ -160,6 +160,9 @@ jobs:
       - name: El frontend responde
         run: curl -fsS -o /dev/null -w '%{http_code}\n' http://localhost:3001/login
 
+      - name: Colección de Postman (mascotas, disponibilidad y seguimiento) con newman
+        run: npx -y newman@6 run docs/postman/pawlie-mascotas-disponibilidad-seguimiento.postman_collection.json
+
       - name: Logs si algo falla
         if: failure()
         run: docker compose logs
