@@ -35,7 +35,7 @@ flowchart LR
 | CI | GitHub Actions: lint, pruebas unitarias, de integración, E2E y build |
 | Despliegue | Vercel (frontend), Render (backend), PostgreSQL administrado |
 
-**Modelo de datos:** `users`, `caregiver_profiles`, `pets`, `services`, `availability`, `requests`, `service_updates`, `reviews`.
+**Modelo de datos:** `users`, `caregiver_profiles`, `pets`, `services`, `availability`, `requests`, `service_updates`, `reviews`. Diagrama y diccionario en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 
 ## Cómo correr el proyecto
 
@@ -139,6 +139,7 @@ npm run test:e2e                  # levanta el frontend si no está corriendo
 | `e2e/autenticacion.spec.ts` | Login, credenciales inválidas, cierre de sesión, rutas privadas y que cada rol no pueda abrir pantallas del otro |
 | `e2e/mascotas.spec.ts` | La dueña registra, edita y elimina una mascota, y los datos persisten al recargar |
 | `e2e/disponibilidad.spec.ts` | La cuidadora agrega y elimina horarios, y el backend rechaza horarios que se cruzan |
+| `e2e/reservar.spec.ts` | La dueña busca un cuidador, recorre los 5 pasos y reserva (la reserva queda guardada); si el horario se ocupa antes de enviar ve el aviso y elige otra hora; un filtro sin resultados lo dice |
 | `e2e/seguimiento.spec.ts` | La dueña ve llegar solos los avances del cuidador (sin recargar), califica el servicio finalizado una sola vez y no puede abrir un servicio ajeno |
 
 ### Integración continua
@@ -173,6 +174,7 @@ El job **Docker Compose desde cero** del CI la corre en cada pull request.
 
 | Documento | Contenido |
 |---|---|
+| [docs/modelo-de-datos.md](docs/modelo-de-datos.md) | Diagrama entidad-relación de las 8 tablas, relaciones, diccionario de datos y ciclo de vida de una solicitud |
 | [docs/autenticacion.md](docs/autenticacion.md) | Registro, login, JWT, roles y cómo proteger endpoints |
 | [docs/seguimiento.md](docs/seguimiento.md) | Seguimiento del servicio, reseñas y datos demo |
 | [docs/casos-de-prueba-reservas.md](docs/casos-de-prueba-reservas.md) | Casos de prueba manuales de búsqueda y reservas |
@@ -224,7 +226,7 @@ Fui construyendo cada parte por etapas: le pedía una funcionalidad, el asistent
 
 ### Felipe
 
-_Pendiente._
+Usé Claude (Anthropic) como asistente para crear las entidades `CaregiverProfile`, `Service` y `Request` con la migración inicial de la base de datos, y para documentar el modelo de datos (diagrama entidad-relación y diccionario de datos en [docs/modelo-de-datos.md](docs/modelo-de-datos.md)). Cada uso está registrado en [AI_USAGE.md](AI_USAGE.md), con la tarea, el resultado utilizado y cómo se verificó.
 
 ### Ospina
 
