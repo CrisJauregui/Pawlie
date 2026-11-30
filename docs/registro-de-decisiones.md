@@ -21,6 +21,7 @@ Problemas que encontramos durante el desarrollo, cómo los resolvimos y las deci
 | Oct 2026 | El esquema solo cambia con migraciones (`synchronize: false`) | Cambios versionados y reproducibles en cualquier máquina | `synchronize: true` |
 | Oct 2026 | Íconos de `lucide-react` en lugar de emojis | Se ven igual en todos los sistemas y siguen el estilo del Figma | Emojis |
 | Nov 2026 | Hook `useApi` para cargar datos con sus estados | Evita repetir en cada pantalla el mismo código de carga y error | Un `useEffect` por pantalla |
+| Nov 2026 | Crear el perfil del cuidador al registrarse y pedirle su ciudad o barrio | Sin perfil no podía crear servicios ni horarios ni aparecer en la búsqueda | Una pantalla aparte para completar el perfil |
 | Nov 2026 | Tiempo máximo de 10 segundos por petición | La pantalla no se queda cargando si el servidor no responde; es menor que el polling de 15 s | Esperar sin límite |
 
 ## Problemas y soluciones
@@ -33,4 +34,6 @@ Problemas que encontramos durante el desarrollo, cómo los resolvimos y las deci
 | Oct 2026 | El lint marcaba "componente creado durante el render" | La foto de la mascota se definía dentro de otro componente | Componentes aparte (`FotoMascota`) |
 | Oct 2026 | El CI quedó en rojo dos veces por formato en `caregivers` | Al unir ramas desactualizadas se perdió el salto de línea final | Arreglar el formato y actualizar master antes de crear cada rama |
 | Nov 2026 | El CI marcaba `Cannot find name 'LayoutProps'` | `tsc` corría antes de que Next generara los tipos de las rutas | Correr `npx next typegen` antes de `tsc` en el CI (cambio en `.github/workflows/ci.yml`) |
+| Nov 2026 | Un cuidador recién registrado recibía 404 "Primero debes crear tu perfil de cuidador" | El registro creaba el usuario pero no su perfil; solo existía para los usuarios del seed | `AuthService.register` crea el perfil con la ciudad que se pide en la pantalla del rol |
+| Nov 2026 | El precio de Mis servicios no aceptaba 15.000 ni 35.000 | El campo tenía `min={1}` con `step={1000}` | `min={1000}` |
 | Nov 2026 | El backend en Render tarda en responder la primera vez | El plan gratis apaga el servicio cuando no se usa | Abrir la URL unos minutos antes de la demostración |

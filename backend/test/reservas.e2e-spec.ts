@@ -121,18 +121,22 @@ describe('Buscar y reservar (e2e)', () => {
     tokenCuidadora = cuidadora.token;
     tokenOtroCuidador = otroCuidador.token;
 
-    // Perfil de la cuidadora (todavía no hay endpoint, se crea directo).
-    const perfil = await dataSource.getRepository(CaregiverProfile).save({
+    // El registro ya creó el perfil de cada cuidador; aquí se completan sus datos.
+    const perfiles = dataSource.getRepository(CaregiverProfile);
+    const perfil = await perfiles.findOneByOrFail({
       user: { id: cuidadora.id },
+    });
+    await perfiles.save({
+      ...perfil,
       city: 'San Fernando, Cali',
       bio: 'Amo los animales',
       yearsExperience: 4,
     });
     caregiverId = perfil.id;
-    await dataSource.getRepository(CaregiverProfile).save({
+    const otroPerfil = await perfiles.findOneByOrFail({
       user: { id: otroCuidador.id },
-      city: 'Bogotá',
     });
+    await perfiles.save({ ...otroPerfil, city: 'Bogotá' });
 
     // Servicio y disponibilidad con los endpoints reales.
     const servicio = await http()

@@ -102,9 +102,11 @@ describe('Seguimiento y reseñas (e2e)', () => {
       .expect(201);
     const petId = (mascota.body as { id: string }).id;
 
-    // Perfil y servicio de la cuidadora (todavía no hay endpoint, se crean directo).
-    const perfil = await dataSource.getRepository(CaregiverProfile).save({
-      user: { id: cuidadora.id },
+    // El registro ya creó el perfil de la cuidadora; se completa su ciudad.
+    // El servicio se crea directo en la base.
+    const perfiles = dataSource.getRepository(CaregiverProfile);
+    const perfil = await perfiles.save({
+      ...(await perfiles.findOneByOrFail({ user: { id: cuidadora.id } })),
       city: 'San Fernando, Cali',
     });
     const servicio = await dataSource.getRepository(Service).save({

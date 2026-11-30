@@ -19,10 +19,10 @@ Los casos que la pantalla no deja hacer (B5 a B7: la app solo ofrece horas libre
 | B9 | El cuidador rechaza | Crear otra reserva y, como Andrés, rechazarla | Pasa a RECHAZADA | ✅ Pasa |
 | B10 | La dueña cancela | Como María, "Cancelar solicitud" en una pendiente o aceptada | Pasa a CANCELADA | ✅ Pasa |
 | B11 | Sin solicitudes | Con una cuenta nueva, abrir "Solicitudes" | Estado vacío | ✅ Pasa: "No hay solicitudes en esta sección" |
-| B12 | Mis servicios del cuidador | Como Camila, crear un servicio de $15.000, editarlo y desactivarlo | Se guarda; un servicio desactivado no se puede reservar | ❌ Falla: el campo Precio no acepta 15.000 ni 35.000 (solo 1.001, 2.001…) |
+| B12 | Mis servicios del cuidador | Como Camila, crear un servicio de $15.000, editarlo y desactivarlo | Se guarda; un servicio desactivado no se puede reservar | ✅ Pasa (desde el 19 de noviembre, con el arreglo del precio) |
 
-## Error encontrado (B12)
+## Error encontrado y corregido (B12)
 
 En `frontend/app/(app)/mis-servicios/page.tsx`, el campo "Precio (COP)" tiene `min={1}` y `step={1000}`. El navegador solo acepta valores que sean 1 más un múltiplo de 1.000, así que no deja guardar precios normales como 15.000, ni editar los servicios que ya existen.
 
-Arreglo: cambiar `min={1}` por `min={1000}`. Con ese cambio se probó que el servicio se crea, se edita y se desactiva, y que reservar un servicio desactivado responde 400 "El servicio no está activo".
+Arreglo (ya en master): cambiar `min={1}` por `min={1000}`. Con ese cambio se probó que el servicio se crea, se edita y se desactiva, y que reservar un servicio desactivado responde 400 "El servicio no está activo".

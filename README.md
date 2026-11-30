@@ -116,6 +116,7 @@ npm run test:e2e                  # levanta el frontend si no está corriendo
 | `e2e/autenticacion.spec.ts` | Login, credenciales inválidas, cierre de sesión, rutas privadas y que cada rol no pueda abrir pantallas del otro |
 | `e2e/mascotas.spec.ts` | La dueña registra, edita y elimina una mascota, y los datos persisten al recargar |
 | `e2e/disponibilidad.spec.ts` | La cuidadora agrega y elimina horarios, y el backend rechaza horarios que se cruzan |
+| `e2e/seguimiento.spec.ts` | La dueña ve llegar solos los avances del cuidador (sin recargar), califica el servicio finalizado una sola vez y no puede abrir un servicio ajeno |
 
 ### Integración continua
 

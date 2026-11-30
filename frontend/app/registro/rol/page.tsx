@@ -1,11 +1,17 @@
 "use client";
 
-import { ArrowLeft, Dog, HeartHandshake, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Dog,
+  HeartHandshake,
+  MapPin,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AuthCard } from "@/components/AuthCard";
-import { Alerta, Button } from "@/components/ui";
+import { Alerta, Button, Input } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { RespuestaAuth, Rol } from "@/lib/types";
 import { useRegistro } from "@/store/registro";
@@ -37,6 +43,8 @@ export default function SeleccionarRolPage() {
   const limpiar = useRegistro((s) => s.limpiar);
   const iniciarSesion = useSesion((s) => s.iniciarSesion);
   const [rol, setRol] = useState<Rol | null>(null);
+  // Solo para cuidadores: dónde ofrece sus servicios (los dueños buscan por aquí).
+  const [ciudad, setCiudad] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -61,6 +69,7 @@ export default function SeleccionarRolPage() {
           password: datos.password,
           role: rol,
           ...(datos.phone ? { phone: datos.phone } : {}),
+          ...(rol === "CAREGIVER" ? { city: ciudad.trim() } : {}),
         },
       });
       iniciarSesion(accessToken, user);
@@ -110,7 +119,21 @@ export default function SeleccionarRolPage() {
             </span>
           </button>
         ))}
-        <Button onClick={crearCuenta} disabled={!rol || enviando}>
+        {rol === "CAREGIVER" && (
+          <Input
+            id="ciudad"
+            label="¿En qué ciudad o barrio ofreces tus servicios?"
+            placeholder="Ej: San Fernando, Cali"
+            icono={MapPin}
+            value={ciudad}
+            maxLength={100}
+            onChange={(e) => setCiudad(e.target.value)}
+          />
+        )}
+        <Button
+          onClick={crearCuenta}
+          disabled={!rol || enviando || (rol === "CAREGIVER" && !ciudad.trim())}
+        >
           {enviando ? "Creando cuenta…" : "Crear cuenta"}
         </Button>
         <Link
