@@ -55,3 +55,27 @@ _Pendiente: agregar los usos relevantes con el formato anterior._
 ### Cristina Jauregui
 
 Ver su declaración en el [README](README.md#cristina-jauregui). _(Opcional: pasarla a este formato.)_
+
+### Felipe — Entidades y migración inicial
+
+- Integrante: Felipe
+- Herramienta: Claude (Anthropic)
+- Tarea: Entidades CaregiverProfile, Service y Request, y migración inicial con todas las tablas.
+- Propósito: Terminar la base de datos que necesitaban los tres integrantes.
+- Descripción de la consulta o prompt: Se pidió ayuda para repartir el trabajo del D2, crear las entidades según el modelo acordado y generar la migración.
+- Resultado utilizado: `backend/src/caregivers/caregiver-profile.entity.ts`, `backend/src/services/service.entity.ts`, `backend/src/requests/request.entity.ts` y la migración `CreatePawlieSchema`.
+- Cambios realizados por el equipo: _(completar: qué revisaste, cambiaste o descartaste, por ejemplo cambiar la referencia 'Pet' por el import real)_
+- Forma de verificación: `npm run build`, `npm run lint`, `npm run migration:run` y revisión de las tablas en PostgreSQL.
+
+### Felipe — Diagrama ER y diccionario de datos
+
+- Integrante: Felipe
+- Herramienta: Claude (Anthropic)
+- Tarea: Documentar el modelo de datos.
+- Propósito: Cumplir el entregable de diagrama ER y diccionario de datos.
+- Descripción de la consulta o prompt: Se pidió generar el diagrama y el diccionario a partir de las entidades y migraciones del repo.
+- Resultado utilizado: `docs/modelo-de-datos.md`.
+- Cambios realizados por el equipo: _(completar: qué comprobaste contra las entidades)_
+- Forma de verificación: Se comparó cada tabla y columna con las entidades y migraciones, y se revisó que el diagrama se vea bien en GitHub.
+
+
