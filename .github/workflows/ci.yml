@@ -135,3 +135,34 @@ jobs:
             frontend/playwright-report
             backend.log
           retention-days: 7
+
+  docker:
+    name: Docker Compose desde cero (db + api + web)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Archivo .env a partir de .env.example
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_USER=.*/POSTGRES_USER=pawlie/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=pawlie_ci/; s/^POSTGRES_DB=.*/POSTGRES_DB=pawlie/; s/^JWT_SECRET=.*/JWT_SECRET=ci-solo-para-pruebas/' .env
+
+      - name: docker compose up
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: La API responde y el login demo funciona
+        run: |
+          curl -fsS http://localhost:3000
+          curl -fsS -X POST http://localhost:3000/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"maria@pawlie.com","password":"Pawlie123"}' | grep -q accessToken
+
+      - name: El frontend responde
+        run: curl -fsS -o /dev/null -w '%{http_code}\n' http://localhost:3001/login
+
+      - name: Colección de Postman (mascotas, disponibilidad y seguimiento) con newman
+        run: npx -y newman@6 run docs/postman/pawlie-mascotas-disponibilidad-seguimiento.postman_collection.json
+
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs
